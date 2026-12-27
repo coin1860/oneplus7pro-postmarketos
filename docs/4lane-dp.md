@@ -13,11 +13,14 @@ mux / QMPPHY_MODE series) + DTS changes:
 
 ## Hardware
 
-- Adapter: **USB-C → DP + USB-C PD charging (no USB-A/USB3 port)**. It must
-  negotiate pin assignment **E** (`[E]` = DP-only, 4 lanes). A hub with USB3
-  negotiates pin assignment D → 2 lanes.
-- A DP 1.4 / HBR3 rated adapter or cable is needed for 3440x1440@144 (HBR3).
-  With HBR2 (4 lanes, 540 MHz) the cap is ~4K60 or ~3440x1440@120 (8-bit).
+- Adapter used for verification: **Xiaomi 1st-gen USB-C → Mini DP** (ZJQ02TM;
+  it has two USB-A ports, unpowered/broken on this unit) — with the boot patch
+  it negotiates 4 lanes and drives **3840x2160@60** and **3440x1440@144**.
+- Pin assignment matters more than the connector shape: the partner has to
+  advertise a 4-lane DP assignment (`[E]` in `pin_assignment`). Some multi-port
+  docks/hubs pick 2 lanes (pin assignment D) and stay at 1080p/1440p.
+- For 3440x1440@144 use a DP 1.4 / HBR3 rated cable and adapter (HBR3 = 8.1 Gbps).
+  With HBR2 4-lane (540 MHz) the practical cap is ~4K60 or ~3440x1440@120 (8-bit).
 - Monitor example used for testing: Xiaomi 34" ultrawide XMMNTWQ34
   (3440x1440@144, DP1.4, no DSC).
 
@@ -34,8 +37,9 @@ cat /sys/kernel/debug/dri/0/DP-1/dp_debug | head -30
 cat /sys/class/drm/card0-DP-1/modes
 ```
 
-Expected with the 4-lane patch: `num_lanes = 4`, `rate = 540000` (HBR2) at
-4K60/30bpp. If HBR3 trains, `rate = 810000` and 3440x1440@144 becomes available.
+Expected with the 4-lane patch: `num_lanes = 4`, `rate = 540000` (HBR2) or
+`810000` (HBR3). With HBR3 the 3440x1440@144 mode is available; 4K60 works at
+either rate.
 
 ## KDE Plasma / kscreen-doctor
 

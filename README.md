@@ -8,7 +8,7 @@ No images, firmware blobs or rootfs are stored here — only the source delta (k
 
 | Feature | Where | Status |
 | :--- | :--- | :--- |
-| **4-lane USB-C DisplayPort Alt Mode** (4K60, ultrawide up to 3440x1440@144 on HBR3) | kernel patches `0052`-`0055` (Linux 6.18 qmp-combo typec mux backport) + DTS | verified: `dp_debug` shows `num_lanes = 4`, `rate = 540000` (HBR2), 3840x2160@60 30bpp; DTS also advertises HBR3 (8.1 Gbps) link rate for 3440x1440@144 |
+| **4-lane USB-C DisplayPort Alt Mode** (4K60, ultrawide 3440x1440@144) | kernel patches `0052`-`0055` (Linux 6.18 qmp-combo typec mux backport) + DTS | verified: `dp_debug` shows `num_lanes = 4`; 3840x2160@60 and 3440x1440@144 both work (Xiaomi 1st-gen USB-C → Mini DP adapter, HBR3 link rate advertised in DTS) |
 | **SM8150 Iris1 (VPU1) hardware video decode** — H.264, HEVC Main/Main10, VP9 P0/P2, VP8 | kernel patch `0056` + DTS `video-codec@aa00000` node + userspace [`CFM880/iris-vaapi`](https://github.com/CFM880/iris-vaapi) | verified: `vainfo` (vpu-vaapi 0.2.0), `ffmpeg -hwaccel vaapi`, Chromium H.264/VP9 hardware decode |
 | **4.0 V charge cap** (battery health) | DTS `constant-charge-voltage-max-microvolt = <4000000>` | verified battery voltage ~4.0 V under charge |
 | Kernel package | `linux-postmarketos-qcom-sm8150` `pkgrel` 33 → **35** (`pkgver` stays `6.17.0`, `uname -r` stays `6.17.0-sm8150`) | builds ~2 min with ccache |
@@ -64,7 +64,7 @@ Start from [`emilyastranova/guacamole_nura`](https://github.com/emilyastranova/g
 
 ## Notes / gotchas
 
-- The 4-lane DP link needs a **DP-only 4-lane adapter** (USB-C → DP + PD charging, no USB-A/USB3 port). A hub/multi-function adapter negotiates pin assignment D = 2 lanes and stays at 1080p/1440p.
+- The 4-lane DP link was tested with the **Xiaomi 1st-gen USB-C → Mini DP adapter** (ZJQ02TM; it has two USB-A ports, though they do not work on this phone) and reached 4 lanes, 4K60 and 3440x1440@144. Some docks/hubs negotiate pin assignment D (2 lanes) and stay at 1080p/1440p — check `pin_assignment` and `dp_debug` if a cable/adapter underperforms; a DP 1.4 / HBR3 rated cable is needed for 144 Hz.
 - On this kernel/KWin combo, **disabling the internal DSI output** (`output.DSI-1.disable`) while DP is active can leave the external monitor blue/no picture even though `dp_debug` and screenshots look fine. Keep DSI enabled and set its brightness to 0 + black wallpaper instead.
 - DisplayPort audio is **not** available (ADSP has no HDMI/DP AFE port); sound goes through the phone speaker.
 - Iris firmware: use the `venus.*` files from the phone's own `modem_b` partition. The Xiaomi Pad 5 `venus.mbn` from `nabu-iris` is rejected by this device's TrustZone (`qcom_scm_pas_init_image` returns `-22`).
